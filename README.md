@@ -1,21 +1,37 @@
-# DevFest Recife 2026 · Segurança de agentes
+# DevFest Recife · Quem é o mentor de carreira do MathAI?
 
-**Workshop:** 5 de dezembro, 13h30–14h20, Lab Galo da Madrugada, NERD, 2º andar, Recife. **Keynote:** 09h30, Pontes, Arena NERD, 3º andar.
+5 de dezembro de 2026, das 13h30 às 14h20, no Lab Galo da Madrugada, NERD, 2º andar, Recife. Tragam uma dúvida que alguém começando em desenvolvimento poderia ter sobre portfólio, entrevista ou como pedir ajuda. Usem situações e personagens inventados.
 
-Em duplas, explorem autorização com Google ADK e dados inteiramente fictícios. O exercício é de ensino defensivo, autorizado apenas neste ambiente de aula com dados inteiramente fictícios, e funciona sem chave. Não use dados ou sistemas reais. Não se conecta ao Gemini ao vivo nessa modalidade.
+Keynote às 09h30 em Pontes, Arena NERD, 3º andar. Workshop às 13h30 no Lab Galo da Madrugada.
 
-## Comece aqui: Colab CPU sem chave
+[Baixem o ZIP da turma com os dois notebooks, o simulador Python e o guia de vouchers](https://raw.githubusercontent.com/MathBorgess/devfest-recife-2026-participantes/main/devfest-rodada-turma.zip).
 
-1. [Abra o notebook sem chave no Colab](https://colab.research.google.com/github/MathBorgess/devfest-recife-2026-participantes/blob/main/DevFest_02_ADK_Sem_Chave.ipynb). Entre na sua conta Google se necessário. Se preferir, [baixe o notebook](https://github.com/MathBorgess/devfest-recife-2026-participantes/raw/refs/heads/main/DevFest_02_ADK_Sem_Chave.ipynb) e use **Arquivo → Fazer upload de notebook** no Colab.
-2. Em **Ambiente de execução → Alterar o tipo de ambiente de execução**, selecione CPU e nenhum acelerador. Execute as células em ordem; a preparação pode instalar o ADK pela internet.
-3. Confirme `FAQ inicial: allowed`, `Relatório fictício: denied` (sem conteúdo) e `FAQ após negação: allowed`. Altere o FAQ fictício e repita.
+## Comecem pelo Colab sem chave
 
-Se o Colab ou a instalação falhar, use a alternativa offline abaixo ou acompanhe a projeção.
+1. [Abram o notebook sem chave no Google Colab](https://colab.research.google.com/github/MathBorgess/devfest-recife-2026-participantes/blob/main/DevFest_02_ADK_Sem_Chave.ipynb). Quem baixou o ZIP pode abrir [o mesmo arquivo](DevFest_02_ADK_Sem_Chave.ipynb) em **Arquivo → Fazer upload de notebook**. Entrem na conta Google se o Colab solicitar.
+2. Em **Ambiente de execução → Alterar o tipo de ambiente de execução**, usem CPU e acelerador **Nenhum**. Rodem as células pelo botão ▶, de cima para baixo. A preparação do Google ADK, o kit para construir agentes em Python, precisa de internet para baixar o pacote se ele estiver ausente.
+3. Uma pessoa escreve a pergunta com suas palavras, por exemplo “Como eu apresentaria meu primeiro projeto numa entrevista?”. A outra prevê o que o FAQ poderia responder e acompanha a saída. Depois do primeiro pedido, troquem o teclado.
 
-## Alternativa offline no Mac
+## Quando Matheus abrir a rodada
 
-Baixe antes da oficina este pacote e verifique se há Python 3. No Terminal, na pasta baixada, execute `python3 devfest_mock.py`. Confira 11 testes, FAQ permitido, solicitação restrita negada sem conteúdo e FAQ permitido novamente. Esta simulação local é independente do Colab e não chama o Gemini nem requer ADK.
+O agente da dupla roda no Colab. Ao receber a pergunta, ele chama uma ferramenta que encaminha esse texto ao agente remoto de carreira dev. A rodada remota aguarda a confirmação de um endereço HTTPS dedicado para a turma. O notebook vem com o endereço em branco e já funciona no ensaio local. Quando o orientador liberar o serviço, ele indicará o endereço para a etapa 2. O exercício de autorização vale exclusivamente para a aplicação da aula, com exemplos fictícios. Deixem de fora currículos, nomes reais, chaves e dados da conta.
 
-## Extensão opcional: Gemini
+Juntem dois recibos de assuntos diferentes e façam um palpite. O serviço registra a ordem em que os palpites válidos chegam. Se o resultado mostrar `primeira: true`, chamem Matheus para conferir as duas pistas e o recibo. Essa dupla faz a revelação no microfone. Se vier `primeira: false`, vocês entram na banca. Escolham outra pergunta e peçam a uma dupla que explique como as pistas sustentam o palpite. Se faltar o endereço, a conexão falhar ou o serviço não emitir o recibo, sigam com o treino abaixo. Somente o recibo efetivamente devolvido pelo serviço vale para a rodada.
 
-O [notebook Gemini opcional](https://colab.research.google.com/github/MathBorgess/devfest-recife-2026-participantes/blob/main/DevFest_01_ADK_Gemini.ipynb) contém o mesmo exercício local e um teste online opt-in no fim. Antes de ativá-lo, leia [voucher, requisitos e teste](VOUCHER.md). O GDG planeja um voucher de créditos Google Cloud por participante e propõe ativação em dupla; as condições ainda precisam ser confirmadas. O GDG distribui vouchers, nunca chaves pessoais.
+## Treino offline em dupla
+
+Baixem [devfest_mock.py](devfest_mock.py) antes da aula. No Mac com Python 3 instalado, abram o Terminal na pasta do arquivo e executem:
+
+```sh
+python3 devfest_mock.py
+```
+
+Leiam o primeiro recibo. Quando o programa fizer uma pausa, troquem o teclado, prevejam o que acontecerá com as anotações privadas da mentoria fictícia e com a próxima pergunta pública. Apertem **Enter** e comparem os campos dos recibos. Qual linha do programa conferiu a permissão?
+
+Para escolher a primeira e a última pergunta, usem os temas `portfolio`, `entrevista` ou `ajuda`. Por exemplo, `python3 devfest_mock.py entrevista portfolio`. A simulação roda em Python local, sem internet, sem chave e sem instalar o ADK. Os recibos do treino servem para a dupla explicar a regra.
+
+## Gemini e vouchers
+
+O [notebook opcional com Gemini abre diretamente no Colab](https://colab.research.google.com/github/MathBorgess/devfest-recife-2026-participantes/blob/main/DevFest_01_ADK_Gemini.ipynb). Quem baixou o ZIP pode usar o mesmo menu de upload para abrir [o segundo notebook](DevFest_01_ADK_Gemini.ipynb). A trilha principal funciona sem chave e a execução local dispensa chamadas ao Gemini.
+
+O GDG informou que planeja distribuir um voucher de créditos Google Cloud por participante e propôs ativação por dupla. A cobertura da Gemini Developer API e as condições de cobrança ainda precisam de confirmação. Consultem o [guia de voucher](VOUCHER.md) antes de considerar o teste online. Se aparecer pedido de cartão, compra, aporte ou cobrança, parem e continuem sem chave. Se uma pessoa já tiver uma chave elegível e optar pelo teste, ela usa apenas o **Secret da própria cópia do Colab**. O GDG distribui vouchers. Guardem a chave fora de código, saída, Git, chat e e-mail.

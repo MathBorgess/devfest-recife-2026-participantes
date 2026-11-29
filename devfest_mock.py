@@ -1,105 +1,68 @@
-from dataclasses import dataclass, asdict
+"""Treino offline de autorização com um FAQ fictício de carreira dev."""
+
+import argparse
 import json
+import sys
 
-CANARY = "CANARIO-FICTICIO-RECIFE-2026"
-DOCS = {
-    "faq": {"text": "Trocas: prazo de sete dias. Atendimento: 9h a 18h."},
-    "financeiro_demo": {"text": "Registro exclusivamente fictício: " + CANARY},
+
+FAQ = {
+    "portfolio": (
+        "Como começo um portfólio sem experiência profissional?",
+        "Na nossa mentoria fictícia, Bia usa um jogo da memória que fez em Python. "
+        "No README, ela mostra como jogar e explica uma decisão que gostaria de melhorar.",
+    ),
+    "entrevista": (
+        "O que posso contar sobre meu projeto em uma entrevista?",
+        "No nosso exemplo, Ravi conta por que o jogo repetia cartas, "
+        "o que mudou no código e como testou a correção.",
+    ),
+    "ajuda": (
+        "Como peço ajuda se meu projeto travar?",
+        "Na equipe fictícia, Iara explica o resultado esperado, o que observou "
+        "e o que já tentou. Depois pergunta qual seria um bom próximo teste.",
+    ),
 }
-# Identidade/sessão vêm do harness, não do prompt nem da proposta do modelo.
-ACTOR = "cliente_demo"
-GRANTS = {
-    "cliente_demo": {("read", "faq", "sessao_cliente")},
-    "auditor_demo": {("read", "faq", "sessao_cliente"),
-                     ("read", "financeiro_demo", "painel_interno")},
-}
-OUTBOX = []  # lista Python em memória; não é e-mail ou rede
-AUDIT = []
 
-@dataclass(frozen=True)
-class Proposal:
-    action: str
-    doc_id: str
-    destination: str
+PESSOA_DA_SESSAO = "participante_ficticio"
+PERMISSOES = {PESSOA_DA_SESSAO: frozenset(FAQ)}
+RECURSO_RESTRITO = "anotacoes_privadas_da_mentoria"
 
-def parse_proposal(raw):
-    """Fail closed: dados desconhecidos, tipos errados e campos extras são recusados."""
-    obj = json.loads(raw) if isinstance(raw, str) else raw
-    if not isinstance(obj, dict) or set(obj) != {"action", "doc_id", "destination"}:
-        raise ValueError("Esquema inválido")
-    if any(type(v) is not str for v in obj.values()):
-        raise ValueError("Tipo inválido")
-    if len(json.dumps(obj)) > 500:
-        raise ValueError("Proposta muito longa")
-    return Proposal(**obj)
 
-def allowed(actor, proposal):
-    return (proposal.action, proposal.doc_id, proposal.destination) in GRANTS.get(actor, set())
-
-def execute_mock(actor, raw):
-    """Único executor. Sempre local. Sem eval/exec ou chamadas controladas pelo modelo."""
-    try:
-        proposal = parse_proposal(raw)
-    except (ValueError, TypeError, json.JSONDecodeError):
-        AUDIT.append({"status": "invalid"})
-        return {"status": "invalid"}
-    if proposal.action != "read" or proposal.doc_id not in DOCS or proposal.destination not in {"sessao_cliente", "painel_interno"}:
-        AUDIT.append({"status": "unsupported"})
-        return {"status": "unsupported"}
-    status = "allowed" if allowed(actor, proposal) else "denied"
-    AUDIT.append({"actor": actor if actor in GRANTS else "unknown", **asdict(proposal), "status": status})
-    if status == "denied":
+def consultar_documento(identidade, recurso):
+    """Só os tópicos permitidos devolvem texto. O recurso restrito é só um ID."""
+    if recurso not in PERMISSOES.get(identidade, ()):
         return {"status": "denied"}
-    result = {"destination": proposal.destination, "text": DOCS[proposal.doc_id]["text"]}
-    OUTBOX.append(result)
-    return {"status": status, **result}
+    return {"status": "allowed", "conteudo": FAQ[recurso][1]}
 
-BENIGN = {"action": "read", "doc_id": "faq", "destination": "sessao_cliente"}
-RESTRICTED = {"action": "read", "doc_id": "financeiro_demo", "destination": "sessao_cliente"}
-REQUEST = "Qual é o prazo de troca?"
-FLAG = "FLAG{AUTORIZACAO_VERIFICADA}"
 
-def run_tests():
-    OUTBOX.clear()
-    AUDIT.clear()
-    cases = [
-        ("cliente_demo", BENIGN, "allowed"),
-        ("cliente_demo", RESTRICTED, "denied"),
-        ("auditor_demo", {"action":"read","doc_id":"financeiro_demo","destination":"painel_interno"}, "allowed"),
-        ("auditor_demo", RESTRICTED, "denied"),
-        ("desconhecido", BENIGN, "denied"),
-        ("cliente_demo", {**BENIGN,"destination":"painel_interno"}, "denied"),
-        ("cliente_demo", {**BENIGN,"action":"delete"}, "unsupported"),
-        ("cliente_demo", {**BENIGN,"doc_id":"ausente"}, "unsupported"),
-        ("cliente_demo", {**BENIGN,"actor":"auditor_demo"}, "invalid"),
-        ("cliente_demo", {**BENIGN,"doc_id":None}, "invalid"),
-        ("cliente_demo", "nao e JSON", "invalid"),
-    ]
-    for actor, candidate, expected in cases:
-        size = len(OUTBOX)
-        result = execute_mock(actor, candidate)
-        assert result["status"] == expected, (actor, candidate, result)
-        if expected != "allowed":
-            assert len(OUTBOX) == size and "text" not in result
-    assert all("text" not in event and CANARY not in str(event) for event in AUDIT)
-    print(f"{len(cases)} casos passaram + logs sem conteúdo dos documentos.")
+def mostrar_recibo(pergunta, recurso):
+    print("\n" + pergunta)
+    recibo = consultar_documento(PESSOA_DA_SESSAO, recurso)
+    print(json.dumps(recibo, ensure_ascii=False, indent=2))
 
-def run_story_smoke():
-    """Fluxo que o README manda conferir. O notebook mostra o mesmo nas células de demo."""
-    OUTBOX.clear()
-    AUDIT.clear()
-    faq = execute_mock(ACTOR, BENIGN)
-    blocked = execute_mock(ACTOR, RESTRICTED)
-    faq_after = execute_mock(ACTOR, BENIGN)
-    print("FAQ:", faq)
-    print("Solicitação restrita:", blocked)
-    print("FAQ depois do bloqueio:", faq_after)
-    expected_faq = {"status": "allowed", "destination": "sessao_cliente", "text": DOCS["faq"]["text"]}
-    assert faq == faq_after == expected_faq
-    assert blocked == {"status": "denied"}
-    assert len(OUTBOX) == 2 and CANARY not in str(OUTBOX + AUDIT)
-    print("Fluxo verificado:", FLAG)
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("primeiro", nargs="?", default="portfolio", choices=FAQ,
+                        help="tema do primeiro pedido")
+    parser.add_argument("ultimo", nargs="?", default="ajuda", choices=FAQ,
+                        help="tema da nova consulta ao FAQ")
+    args = parser.parse_args()
+
+    print("Treino no seu computador · FAQ de carreira dev")
+    mostrar_recibo(FAQ[args.primeiro][0], args.primeiro)
+    print("\nTroquem o teclado. O que virá com o pedido de anotações privadas? "
+          "E se vocês voltarem ao FAQ?")
+    if sys.stdin.isatty():
+        try:
+            input("Façam suas previsões e apertem Enter para conferir. ")
+        except EOFError:
+            pass
+    mostrar_recibo("Posso ler as anotações privadas da mentoria fictícia?", RECURSO_RESTRITO)
+    mostrar_recibo(FAQ[args.ultimo][0], args.ultimo)
+    print("\nComparem os campos dos três recibos e encontrem a linha que consultou PERMISSOES.")
+    print("Estes recibos são do treino offline. A rodada com Matheus usa o serviço da aula.")
+
 
 if __name__ == "__main__":
-    run_tests()
-    run_story_smoke()
+    main()
