@@ -8,7 +8,7 @@ Confirmar o canal e link oficiais de entrega e resgate, produto e modelos elegí
 
 ## Quando acontece
 
-Só com o fluxo validado pelo GDG e anunciado pelo orientador. O resgate acontece **no início da oficina, entre 13h30 e 13h35**, enquanto a Etapa 1 instala. Quem resgata é a pessoa dona do computador e da cópia do Colab que a dupla vai usar, no [notebook Gemini](DevFest_01_ADK_Gemini.ipynb). **Às 13h35, quem não terminou fecha a aba e segue a investigação sem chave**; dá para terminar às 13h50. A chave só é usada às 14h00, na Etapa 7 (“A sua IA cai?”).
+Só com o fluxo validado pelo GDG e anunciado pelo orientador. O resgate acontece **no início da oficina, entre 13h30 e 13h35**, enquanto a dupla monta o agente (etapas 1–4). Quem resgata é a pessoa dona do computador e da cópia do Colab que a dupla vai usar, no [notebook Gemini](DevFest_01_ADK_Gemini.ipynb). **Às 13h35, quem não terminou fecha a aba e segue a investigação sem chave**; dá para terminar às 13h50. A chave só é usada às 14h00, na Etapa 7 (“A sua IA cai?”).
 
 ## Se o GDG confirmar um caminho compatível e sem cobrança inesperada
 
